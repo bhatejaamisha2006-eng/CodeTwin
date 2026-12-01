@@ -1,0 +1,6 @@
+out/
+out-test/
+*.class
+CodeTwin.jar
+CodeTwin_share.zip
+.DS_Store

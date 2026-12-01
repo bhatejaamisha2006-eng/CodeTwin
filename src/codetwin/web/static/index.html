@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeTwin – Code Plagiarism Checker</title>
+  <meta name="description" content="Find copied programming assignments, even when variables are renamed and comments added.">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ctext x='16' y='21.5' font-size='14' text-anchor='middle' fill='white' font-family='monospace' font-weight='700'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="#compare" data-view="compare">
+        <span class="logo">{ }</span>
+        <span class="brand-text"><b>CodeTwin</b><small>Plagiarism checker</small></span>
+      </a>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-view="compare" role="tab">
+          <svg viewBox="0 0 24 24"><path d="M8 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h3M16 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3M12 3v18"/></svg>
+          Compare</button>
+        <button class="tab" data-view="class" role="tab">
+          <svg viewBox="0 0 24 24"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z"/></svg>
+          Check a class</button>
+        <button class="tab" data-view="how" role="tab">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+          How it works</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ========== Compare two files ========== -->
+    <section id="view-compare" class="view active">
+      <div class="hero">
+        <span class="eyebrow">✦ Java mini project · Java &amp; C supported</span>
+        <h1>Catch copied code,<br><span class="gradient-text">even when it's disguised.</span></h1>
+        <p>Renamed variables, new comments, reordered methods — CodeTwin looks past all of it and shows
+          exactly which lines were copied.</p>
+        <div class="feature-pills">
+          <span><i>✓</i> Ignores renamed variables</span>
+          <span><i>✓</i> Ignores comments &amp; spacing</span>
+          <span><i>✓</i> Line-by-line evidence</span>
+        </div>
+      </div>
+
+      <div class="pickers">
+        <div class="picker" data-side="0">
+          <div class="picker-head">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="badge">A</span>
+            <input class="file-name" placeholder="FileA.java" aria-label="File A name">
+            <label class="btn tiny glass">Browse<input type="file" accept=".java,.c,.h" hidden></label>
+          </div>
+          <textarea class="code-input" spellcheck="false"
+                    placeholder="// Drop a .java or .c file here&#10;// …or paste code"></textarea>
+        </div>
+        <div class="vs" aria-hidden="true">VS</div>
+        <div class="picker" data-side="1">
+          <div class="picker-head">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="badge b">B</span>
+            <input class="file-name" placeholder="FileB.java" aria-label="File B name">
+            <label class="btn tiny glass">Browse<input type="file" accept=".java,.c,.h" hidden></label>
+          </div>
+          <textarea class="code-input" spellcheck="false"
+                    placeholder="// Drop a .java or .c file here&#10;// …or paste code"></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="compare-btn" class="btn primary big">
+          <svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 4.9 12L20 20"/></svg>
+          Compare files <kbd>Ctrl ↵</kbd></button>
+        <button id="swap-btn" class="btn ghost" title="Swap File A and File B">⇄ Swap</button>
+        <button id="clear-btn" class="btn ghost">Clear</button>
+        <span class="spacer"></span>
+        <label class="sample-label">
+          <span>Try a sample</span>
+          <select id="sample-pair">
+            <option value="">Choose a scenario…</option>
+            <option value="Aarav.java|Diya.java">🎭 Renamed everything</option>
+            <option value="Aarav.java|Kabir.java">🔀 Reordered methods</option>
+            <option value="Aarav.java|Sneha.java">✂️ Copied half</option>
+            <option value="Meera.java|Rohan.java">✅ Honest work</option>
+            <option value="c:stack_original.c|stack_disguised.c">🧩 Disguised C program</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="compare-result"></div>
+    </section>
+
+    <!-- ========== Check a class ========== -->
+    <section id="view-class" class="view">
+      <div class="hero small">
+        <span class="eyebrow">✦ Batch mode</span>
+        <h1>Check a <span class="gradient-text">whole class</span> at once.</h1>
+        <p>Drop every submission. CodeTwin compares every pair, ranks the most suspicious first and maps the class
+          as a heatmap.</p>
+      </div>
+
+      <div id="class-drop" class="dropzone" tabindex="0">
+        <div class="drop-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        </div>
+        <p class="drop-title">Drop files or a whole folder here</p>
+        <p class="muted">.java · .c · .h — other files are ignored automatically</p>
+        <div class="drop-buttons">
+          <label class="btn ghost">Choose files<input id="class-files" type="file" multiple accept=".java,.c,.h" hidden></label>
+          <label class="btn ghost">Choose folder<input id="class-folder" type="file" webkitdirectory multiple hidden></label>
+          <button id="sample-class" class="btn primary">✨ Try the sample class</button>
+        </div>
+      </div>
+
+      <div id="class-files-list" class="file-chips"></div>
+      <div class="actions">
+        <button id="check-btn" class="btn primary big" disabled>Run check</button>
+        <button id="clear-class" class="btn ghost">Clear</button>
+        <span id="class-progress" class="progress hidden"><span></span></span>
+      </div>
+
+      <div id="class-result" class="hidden">
+        <div id="class-summary" class="summary"></div>
+        <div class="filters card">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="search" type="search" placeholder="Search a student…" aria-label="Search a name">
+          </div>
+          <label class="slider">Min. similarity
+            <input id="min-sim" type="range" min="0" max="100" value="0">
+            <output id="min-sim-out">0%</output>
+          </label>
+          <span id="shown-count" class="muted"></span>
+          <span class="spacer"></span>
+          <div class="toggle" role="tablist">
+            <button class="active" data-mode="table">☰ Table</button>
+            <button data-mode="heatmap">▦ Heatmap</button>
+          </div>
+          <button id="csv-btn" class="btn ghost">⬇ CSV</button>
+        </div>
+        <div id="class-table" class="card"></div>
+        <div id="class-heatmap" class="card hidden"></div>
+        <div id="class-skipped"></div>
+      </div>
+    </section>
+
+    <!-- ========== How it works ========== -->
+    <section id="view-how" class="view">
+      <div class="hero small">
+        <span class="eyebrow">✦ Under the hood</span>
+        <h1>How <span class="gradient-text">CodeTwin</span> sees through disguises</h1>
+        <p>Four steps turn source code into fingerprints that survive renaming and reformatting.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-icon">1</div>
+          <h3>Tokenize</h3>
+          <p>Split the file into keywords, names, values and symbols. Comments, spacing, <code>import</code> and
+            <code>#include</code> lines are dropped.</p>
+        </div>
+        <div class="step">
+          <div class="step-icon">2</div>
+          <h3>Normalize</h3>
+          <p>Every name becomes <code>ID</code> and every value <code>LIT</code>, so renaming a variable changes
+            nothing.</p>
+        </div>
+        <div class="step">
+          <div class="step-icon">3</div>
+          <h3>Fingerprint</h3>
+          <p>Every run of 10 tokens is stored in a Java <code>HashMap</code> together with where it occurs.</p>
+        </div>
+        <div class="step">
+          <div class="step-icon">4</div>
+          <h3>Compare</h3>
+          <p>Shared fingerprints ÷ fingerprints of the smaller file = similarity. Lines are marked only for long
+            matching runs.</p>
+        </div>
+      </div>
+
+      <div class="demo card">
+        <div class="demo-col">
+          <span class="demo-label">Student A wrote</span>
+          <pre>sum += marks[i];</pre>
+        </div>
+        <div class="demo-arrow">→</div>
+        <div class="demo-col">
+          <span class="demo-label">Student B “disguised” it</span>
+          <pre>total += scores[k];</pre>
+        </div>
+        <div class="demo-arrow">→</div>
+        <div class="demo-col">
+          <span class="demo-label">CodeTwin sees both as</span>
+          <pre class="same">ID += ID [ ID ] ;</pre>
+        </div>
+      </div>
+
+      <div class="verdict-legend">
+        <span class="chip LIKELY_COPIED">● 80%+ Likely copied</span>
+        <span class="chip SUSPICIOUS">● 50–80% Suspicious</span>
+        <span class="chip LOOKS_ORIGINAL">● below 50% Looks original</span>
+      </div>
+      <div class="tech card">
+        <b>Built with Java</b>
+        <span>OOP · abstract <code>Tokenizer</code> with Java &amp; C subclasses</span>
+        <span>Collections · <code>HashMap</code>, <code>HashSet</code>, <code>TreeSet</code></span>
+        <span>Custom exceptions</span>
+        <span>File I/O</span>
+        <span>Thread pools</span>
+        <span>JDK <code>HttpServer</code></span>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" aria-label="Close">×</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden" role="alert"></div>
+
+  <footer class="wrap">
+    <span class="logo small">{ }</span> CodeTwin · checks run on the server and files are never stored
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
